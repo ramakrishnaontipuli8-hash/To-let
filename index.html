@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Let | Find Your Space</title>
+<style>
+@font-face {
+  font-family: "LemonMilk";
+  src: url("LEMONMILK-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+}
+:root {
+  --ink:#000; --muted:#514326; --brand:#000; --brand2:#292929;
+  --bg:#FFB51F; --line:#E5A00B; --green:#16834a; --white:#fff;
+}
+* { box-sizing:border-box; font-family:"LemonMilk",Arial,sans-serif; font-weight:400; }
+body { margin:0; background:var(--bg); color:var(--ink); }
+header { background:var(--bg); border-bottom:2px solid #000; position:sticky; top:0; z-index:5; }
+.nav { max-width:1100px; margin:auto; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.brand { font-size:25px; letter-spacing:-1px; }
+button,.btn { border:2px solid #000; border-radius:9px; padding:12px 16px; background:#000; color:var(--bg); cursor:pointer; text-decoration:none; display:inline-block; font-size:13px; }
+button:hover,.btn:hover { background:#333; color:#fff; }
+button.secondary { background:#fff; color:#000; }
+button.light { background:var(--bg); color:#000; }
+main { max-width:1100px; margin:24px auto; padding:0 18px; }
+.hero { background:var(--bg); color:#000; border:2px solid #000; border-radius:16px; padding:28px; margin-bottom:20px; }
+.hero h1 { margin:0 0 8px; font-size:30px; }
+.hero p { margin:0; line-height:1.6; }
+.tabs { display:flex; gap:8px; margin:18px 0; }
+.tabs button { flex:1; }
+.tabs .active { background:#000; color:var(--bg); }
+.panel { background:#fff; border:2px solid #000; border-radius:14px; padding:18px; margin-bottom:18px; }
+.searchgrid,.formgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+input,select,textarea { width:100%; padding:12px; border:1px solid #000; border-radius:8px; font-size:13px; background:#fff; color:#000; }
+textarea { min-height:90px; resize:vertical; }
+label { display:block; font-size:11px; margin-bottom:6px; }
+.field { min-width:0; } .full { grid-column:1/-1; }
+.actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:12px; }
+#mapFrame { width:100%; height:220px; border:0; border-radius:10px; }
+.note,.meta { font-size:11px; color:var(--muted); line-height:1.7; }
+.status { color:var(--green); font-size:12px; margin-top:8px; }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.card { background:#fff; border:2px solid #000; border-radius:12px; overflow:hidden; }
+.photos { height:165px; background:#f3e5c5; display:flex; overflow:auto; }
+.photos img { width:100%; height:165px; object-fit:cover; flex:0 0 100%; }
+.cardbody { padding:14px; }
+.price { font-size:19px; color:#000; }
+.card h3 { margin:8px 0; font-size:15px; }
+.empty { text-align:center; color:var(--muted); padding:28px; }
+footer { text-align:center; color:#000; font-size:10px; padding:25px; }
+.hidden { display:none!important; }
+.checkgrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.checkitem { display:flex; align-items:center; gap:8px; padding:10px; border:1px solid #000; border-radius:8px; font-size:11px; background:#fffaf0; }
+.checkitem input { width:auto; margin:0; }
+.tag { display:inline-block; background:var(--bg); color:#000; border:1px solid #000; padding:5px 9px; border-radius:20px; font-size:10px; margin:3px; }
+.detailsbox { background:#fffaf0; border:1px solid #000; padding:13px; border-radius:10px; }
+@media(max-width:760px) { .cards{grid-template-columns:repeat(2,minmax(0,1fr))} .hero h1{font-size:23px} .checkgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:520px) { .searchgrid,.formgrid,.cards{grid-template-columns:1fr} .nav{padding:12px} .hero{padding:21px} .tabs button{padding:11px 7px;font-size:11px} .checkgrid{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">⌂ TO-LET</div><button onclick="showTab('add')">+ Post Property</button></div></header>
+<main>
+<section class="hero"><h1>Find a place you'll love.</h1><p>Find rental homes, apartments, PGs, hostels, shops and offices — or post your own property.</p></section>
+<div class="tabs">
+<button id="tabHome" class="active" onclick="showTab('home')">Find Property</button>
+<button id="tabAdd" class="secondary" onclick="showTab('add')">Post Property</button>
+</div>
+
+<section id="homeSection" class="panel">
+<h2>Find rental properties</h2>
+<div class="searchgrid">
+<div class="field"><label>Search area / city</label><input id="searchArea" placeholder="e.g. Madhapur, Hyderabad" oninput="renderListings()"></div>
+<div class="field"><label>Property type</label><select id="searchType" onchange="renderListings()"><option value="">All types</option><option>House</option><option>Apartment</option><option>Shop</option><option>Office</option><option>PG</option><option>Hostel</option></select></div>
+<div class="field"><label>Maximum monthly rent (₹)</label><input id="maxRent" type="number" placeholder="e.g. 15000" oninput="renderListings()"></div>
+<div class="field"><label>Bedrooms</label><select id="searchBeds" onchange="renderListings()"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4+</option></select></div>
+<div class="field"><label>Suitable for</label><select id="searchAudience" onchange="renderListings()"><option value="">Anyone / All categories</option><option>Family</option><option>Bachelors</option><option>Girls / Working Women</option><option>Office / Commercial</option><option>Students</option><option>PG Tenants</option><option>Married Couples</option><option>Unmarried Couples</option><option>Working Professionals</option></select></div>
+<div class="field"><label>PG category</label><select id="searchPG" onchange="renderListings()"><option value="">All PG categories</option><option>Boys PG</option><option>Girls PG</option><option>Co-living PG</option></select></div>
+</div>
+</section>
+
+<section id="addSection" class="panel hidden">
+<h2>Post your property</h2><p class="note">Enter property details and select who can rent your property.</p>
+<form id="propertyForm">
+<div class="formgrid">
+<div class="field"><label>Owner name *</label><input id="owner" required placeholder="Your name"></div>
+<div class="field"><label>Phone number *</label><input id="phone" required inputmode="tel" pattern="[0-9+ ()-]{10,}" placeholder="Mobile number"></div>
+<div class="field"><label>Property type *</label><select id="type" required onchange="togglePGFields()"><option value="">Select type</option><option>House</option><option>Apartment</option><option>Shop</option><option>Office</option><option>PG</option><option>Hostel</option></select></div>
+<div class="field"><label>Bedrooms / BHK</label><select id="beds"><option value="">Not applicable</option><option>1</option><option>2</option><option>3</option><option>4+</option></select></div>
+<div class="field"><label>Monthly rent (₹) *</label><input id="rent" type="number" min="1" required placeholder="e.g. 12000"></div>
+<div class="field"><label>Advance / deposit (₹)</label><input id="advance" type="number" min="0" placeholder="e.g. 50000"></div>
+<div class="field full"><label>Address / area *</label><input id="address" required placeholder="House no, street, area, city"></div>
+<div id="pgFields" class="field full hidden"><div class="detailsbox"><h3>PG / Hostel Details</h3><div class="formgrid">
+<div class="field"><label>PG category</label><select id="pgCategory"><option value="">Select category</option><option>Boys PG</option><option>Girls PG</option><option>Co-living PG</option></select></div>
+<div class="field"><label>Sharing type</label><select id="sharing"><option value="">Select sharing</option><option>Single Sharing</option><option>Two Sharing</option><option>Three Sharing</option><option>Four Sharing</option><option>Five or More Sharing</option></select></div>
+<div class="field"><label>Food available?</label><select id="food"><option value="">Select</option><option>Yes</option><option>No</option></select></div>
+<div class="field"><label>AC facility</label><select id="ac"><option value="">Select</option><option>AC</option><option>Non-AC</option></select></div>
+<div class="field"><label>Wi-Fi</label><select id="wifi"><option value="">Select</option><option>Available</option><option>Not Available</option></select></div>
+<div class="field"><label>Attached bathroom</label><select id="bathroom"><option value="">Select</option><option>Available</option><option>Not Available</option></select></div>
+</div></div></div>
+<div class="field full"><label>Who can rent this property? *</label><div class="checkgrid">
+<label class="checkitem"><input type="checkbox" name="audience" value="Family"> Family</label><label class="checkitem"><input type="checkbox" name="audience" value="Bachelors"> Bachelors</label><label class="checkitem"><input type="checkbox" name="audience" value="Girls / Working Women"> Girls / Working Women</label><label class="checkitem"><input type="checkbox" name="audience" value="Office / Commercial"> Office / Commercial</label><label class="checkitem"><input type="checkbox" name="audience" value="Students"> Students</label><label class="checkitem"><input type="checkbox" name="audience" value="PG Tenants"> PG Tenants</label><label class="checkitem"><input type="checkbox" name="audience" value="Married Couples"> Married Couples</label><label class="checkitem"><input type="checkbox" name="audience" value="Unmarried Couples"> Unmarried Couples</label><label class="checkitem"><input type="checkbox" name="audience" value="Working Professionals"> Working Professionals</label>
+</div></div>
+<div class="field full"><label>Property description</label><textarea id="description" placeholder="Water, parking, furnishing, nearby landmarks..."></textarea></div>
+<div class="field full"><label>Property photos (up to 5)</label><input id="photos" type="file" accept="image/*" multiple><div class="note">Large images may use more browser storage.</div></div>
+<div class="field full"><label>Property location</label><div class="actions"><button type="button" onclick="getLocation()">Use my current location</button><button type="button" class="secondary" onclick="openMap()">Open map</button></div><div id="locationStatus" class="status">Location not selected yet.</div><div class="note">GPS requires permission and an HTTPS website or localhost.</div><div id="mapWrap" class="hidden" style="margin-top:10px"><iframe id="mapFrame" title="Property location map" loading="lazy"></iframe></div></div>
+</div>
+<div class="actions"><button type="submit">Publish property</button><button type="reset" class="light" onclick="resetLocation()">Clear form</button></div>
+</form>
+</section>
+
+<section><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Available properties</h2><span class="note" id="count"></span></div><div id="listingGrid" class="cards"></div></section>
+</main>
+<footer>To-Let demo · Posts are stored only in this browser on this device.</footer>
+
+<script>
+const KEY='tolet_properties_v2';
+let selectedLat=null, selectedLng=null;
+function getItems(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function saveItems(items){localStorage.setItem(KEY,JSON.stringify(items))}
+function showTab(which){const home=which==='home';document.getElementById('homeSection').classList.toggle('hidden',!home);document.getElementById('addSection').classList.toggle('hidden',home);document.getElementById('tabHome').className=home?'active':'secondary';document.getElementById('tabAdd').className=home?'secondary':'active';if(home)renderListings();window.scrollTo({top:0,behavior:'smooth'})}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function togglePGFields(){const t=document.getElementById('type').value;document.getElementById('pgFields').classList.toggle('hidden',!(t==='PG'||t==='Hostel'))}
+function getSelectedAudience(){return [...document.querySelectorAll('input[name="audience"]:checked')].map(x=>x.value)}
+function renderListings(){
+ const area=document.getElementById('searchArea').value.toLowerCase().trim(),type=document.getElementById('searchType').value,max=Number(document.getElementById('maxRent').value||0),beds=document.getElementById('searchBeds').value,audience=document.getElementById('searchAudience').value,pg=document.getElementById('searchPG').value;
+ const items=getItems().filter(p=>(!area||(p.address+' '+p.description).toLowerCase().includes(area))&&(!type||p.type===type)&&(!max||Number(p.rent)<=max)&&(!beds||p.beds===beds)&&(!audience||(p.audience||[]).includes(audience))&&(!pg||p.pgCategory===pg));
+ document.getElementById('count').textContent=items.length+' found';const grid=document.getElementById('listingGrid');
+ if(!items.length){grid.innerHTML='<div class="panel empty" style="grid-column:1/-1">No properties found. Try changing your search filters.</div>';return}
+ grid.innerHTML=items.map(p=>{
+ const photos=(p.photos||[]).length?p.photos.map(src=>`<img src="${src}" alt="Property photo">`).join(''):'<div style="display:grid;place-items:center;width:100%">No photo added</div>';
+ const tags=(p.audience||[]).map(a=>`<span class="tag">${safe(a)}</span>`).join('')||'Not specified';
+ const pgInfo=(p.type==='PG'||p.type==='Hostel')?`<br>PG: ${safe(p.pgCategory||'Not specified')}<br>Sharing: ${safe(p.sharing||'Not specified')}<br>Food: ${safe(p.food||'Not specified')}<br>AC: ${safe(p.ac||'Not specified')}<br>Wi-Fi: ${safe(p.wifi||'Not specified')}<br>Attached bathroom: ${safe(p.bathroom||'Not specified')}`:'';
+ const map=(p.lat!==null&&p.lng!==null)?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${p.lat},${p.lng}">View map</a>`:'';
+ return `<article class="card"><div class="photos">${photos}</div><div class="cardbody"><div class="price">${money(p.rent)} <small>/ month</small></div><h3>${safe(p.type)}${p.beds?' · '+safe(p.beds)+' BHK':''}</h3><div class="meta">📍 ${safe(p.address)}<br>Advance: ${money(p.advance)}<br>Owner: ${safe(p.owner)}${pgInfo}<br>${safe(p.description||'')}</div><strong style="font-size:11px">Suitable for:</strong><div>${tags}</div><div class="actions"><a class="btn" href="tel:${encodeURIComponent(p.phone)}">Call owner</a>${map}<button class="light" onclick="deleteProperty('${safe(p.id)}')">Delete</button></div></div></article>`;
+ }).join('');
+}
+function getLocation(){const s=document.getElementById('locationStatus');if(!navigator.geolocation){s.textContent='GPS is not supported by this browser.';return}s.textContent='Getting your location...';navigator.geolocation.getCurrentPosition(pos=>{selectedLat=pos.coords.latitude;selectedLng=pos.coords.longitude;document.getElementById('mapFrame').src=`https://www.google.com/maps?q=${selectedLat},${selectedLng}&z=16&output=embed`;document.getElementById('mapWrap').classList.remove('hidden');s.textContent=`Location selected: ${selectedLat.toFixed(5)}, ${selectedLng.toFixed(5)}`},err=>s.textContent='Could not get location: '+err.message+'. Use HTTPS and allow location permission.',{enableHighAccuracy:true,timeout:15000})}
+function openMap(){const q=encodeURIComponent(document.getElementById('address').value||'Hyderabad');document.getElementById('mapFrame').src='https://www.google.com/maps?q='+q+'&z=14&output=embed';document.getElementById('mapWrap').classList.remove('hidden');document.getElementById('locationStatus').textContent='Map opened. Use GPS or enter address manually.'}
+function resetLocation(){selectedLat=null;selectedLng=null;document.getElementById('locationStatus').textContent='Location not selected yet.';document.getElementById('mapWrap').classList.add('hidden')}
+document.getElementById('propertyForm').addEventListener('submit',async e=>{
+ e.preventDefault();const type=document.getElementById('type').value,audience=getSelectedAudience();
+ if(!audience.length){alert('Please select who can rent this property.');return}
+ if((type==='PG'||type==='Hostel')&&!document.getElementById('pgCategory').value){alert('Please select PG category.');return}
+ const files=[...document.getElementById('photos').files].slice(0,5);
+ try{
+ const photos=await Promise.all(files.map(file=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})));
+ const p={id:Date.now().toString(),owner:owner.value.trim(),phone:phone.value.trim(),type,beds:beds.value,rent:rent.value,advance:advance.value,address:address.value.trim(),description:description.value.trim(),audience,pgCategory:pgCategory.value,sharing:sharing.value,food:food.value,ac:ac.value,wifi:wifi.value,bathroom:bathroom.value,photos,lat:selectedLat,lng:selectedLng,created:new Date().toISOString()};
+ const all=getItems();all.unshift(p);saveItems(all);e.target.reset();resetLocation();togglePGFields();showTab('home');alert('Property published in this browser!');
+ }catch(err){alert('Could not save photos. Try fewer or smaller images.')}
+});
+function deleteProperty(id){if(!confirm('Delete this property?'))return;saveItems(getItems().filter(p=>p.id!==id));renderListings()}
+togglePGFields();renderListings();
+</script>
+</body>
+</html>
